@@ -5,8 +5,18 @@
 {"timestamp": "2023-10-27T10:14:30Z", "type": "PACKAGE_STATUS_CHANGE", "payload": {"package_id": "pkg-abc-123", "status": "DELIVERED", "location": {"lat": 34.0561, "lon": -118.2470}, "driver_id": "drv-xyz-789"}}
 {"timestamp": "2023-10-27T10:15:00Z", "type": "BILLING_EVENT", "payload": {"invoice_id": "inv-001", "package_id": "pkg-abc-123", "customer_id": "cust-456", "amount": 15.99}}
 this is not valid json and should be logged as an error, not crash the app
-{"timestamp": "2023-10-27T11:00:00Z", "type": "BILLING_EVENT", "payload": {"invoice_id": "inv-002", "package_id": "pkg-out-of-order-999", "customer_id": "cust-777", "amount": 42.50}}
+{"timestamp": "2023-10-27T10:15:00Z", "type": "BILLING_EVENT", "payload": {"invoice_id": "inv-001", "package_id": "pkg-abc-123", "customer_id": "cust-456", "amount": 15.99}}
 {"timestamp": "2023-10-27T11:05:00Z", "type": "DRIVER_LOCATION_UPDATE", "payload": {"driver_id": "drv-test-123", "location": {"lat": 40.7128, "lon": -74.0060}, "zone_id": "zone-test-abc"}}
 {"timestamp": "2023-10-27T11:06:00Z", "type": "PACKAGE_STATUS_CHANGE", "payload": {"package_id": "pkg-test-456", "status": "PICKED_UP", "location": {"lat": 40.7128, "lon": -74.0060}, "driver_id": "drv-test-123"}}
 {"timestamp": "2023-10-27T11:07:00Z", "type": "PACKAGE_STATUS_CHANGE", "payload": {"package_id": "pkg-test-456", "status": "IN_TRANSIT", "location": {"lat": 40.7200, "lon": -74.0100}, "driver_id": "drv-test-123"}}
 {"timestamp": "2023-10-27T11:08:00Z", "type": "PACKAGE_STATUS_CHANGE", "payload": {"package_id": "pkg-test-456", "status": "OUT_FOR_DELIVERY", "location": {"lat": 40.7250, "lon": -74.0150}, "driver_id": "drv-test-123"}}
+{"timestamp": "2023-10-27T12:00:00Z", "type": "PACKAGE_STATUS_CHANGE", "payload": {"package_id": "pkg-test-789", "status": "PICKED_UP", "location": {"lat": 41.8781, "lon": -87.6298}, "driver_id": "drv-chi-001"}}
+{"timestamp": "2023-10-27T12:10:00Z", "type": "PACKAGE_STATUS_CHANGE", "payload": {"package_id": "pkg-test-789", "status": "DELIVERED", "location": {"lat": 41.8800, "lon": -87.6300}, "driver_id": "drv-chi-001"}}
+{"timestamp": "2023-10-27T12:15:00Z", "type": "BILLING_EVENT", "payload": {"invoice_id": "inv-003", "package_id": "pkg-test-789", "customer_id": "cust-789", "amount": 27.50}}
+{"timestamp": "2023-10-27T13:00:00Z", "type": "BILLING_EVENT", "payload": {"invoice_id": "inv-004", "package_id": "pkg-out-of-order-123", "customer_id": "cust-321", "amount": 42.50}}
+{"timestamp": "2023-10-27T14:00:00Z", "type": "PACKAGE_STATUS_CHANGE", "payload": {"package_id": "pkg-complete-history-101", "status": "PICKED_UP", "location": {"lat": 47.6062, "lon": -122.3321}, "driver_id": "drv-101"}}
+{"timestamp": "2023-10-27T14:10:00Z", "type": "DRIVER_LOCATION_UPDATE", "payload": {"driver_id": "drv-101", "location": {"lat": 47.6080, "lon": -122.3340}, "zone_id": "zone-seattle-central"}}
+{"timestamp": "2023-10-27T14:20:00Z", "type": "PACKAGE_STATUS_CHANGE", "payload": {"package_id": "pkg-complete-history-101", "status": "IN_TRANSIT", "location": {"lat": 47.6090, "lon": -122.3350}, "driver_id": "drv-101"}}
+{"timestamp": "2023-10-27T14:35:00Z", "type": "DRIVER_LOCATION_UPDATE", "payload": {"driver_id": "drv-101", "location": {"lat": 47.6100, "lon": -122.3360}, "zone_id": "zone-seattle-central"}}
+{"timestamp": "2023-10-27T14:45:00Z", "type": "PACKAGE_STATUS_CHANGE", "payload": {"package_id": "pkg-complete-history-101", "status": "DELIVERED", "location": {"lat": 47.6100, "lon": -122.3360}, "driver_id": "drv-101"}}
+{"timestamp": "2023-10-27T14:50:00Z", "type": "BILLING_EVENT", "payload": {"invoice_id": "inv-005", "package_id": "pkg-complete-history-101", "customer_id": "cust-101", "amount": 63.20}}

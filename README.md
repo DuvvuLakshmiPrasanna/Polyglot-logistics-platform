@@ -48,6 +48,7 @@ flowchart TD
 .
 ├── docker-compose.yml              # Orchestrates app + postgres + mongo + neo4j
 ├── Dockerfile                      # Builds the event-router / API app image
+├── Dockerfile.neo4j                # Extends official neo4j image, adds curl for the healthcheck (see note below)
 ├── .env.example                    # All required environment variables (placeholders)
 ├── events.log                      # Sample event stream ingested on startup
 ├── retry_queue.json                # Dead-letter queue for deferred billing events
@@ -139,44 +140,44 @@ curl http://localhost:3000/health
 
 ### Unified package history
 ```bash
-curl -s http://localhost:3000/query/package/pkg-abc-123 | jq
+curl -s http://localhost:3000/query/package/pkg-complete-history-101 | jq
 ```
 
-Example response:
+Example response (`pkg-complete-history-101` in the shipped `events.log` includes status changes, driver location updates, and a billing event, so it exercises all three stores at once):
 ```json
 [
   {
     "source_system": "document_store",
-    "timestamp": "2023-10-27T10:00:00.000Z",
-    "event_details": {
-      "status": "PICKED_UP",
-      "location": { "lat": 34.0522, "lon": -118.2437 },
-      "driver_id": "drv-xyz-789"
-    }
-  },
-  {
-    "source_system": "document_store",
-    "timestamp": "2023-10-27T10:05:00.000Z",
-    "event_details": { "status": "IN_TRANSIT", "location": { "lat": 34.055, "lon": -118.246 }, "driver_id": "drv-xyz-789" }
-  },
-  {
-    "source_system": "document_store",
-    "timestamp": "2023-10-27T10:14:30.000Z",
-    "event_details": { "status": "DELIVERED", "location": { "lat": 34.0561, "lon": -118.247 }, "driver_id": "drv-xyz-789" }
-  },
-  {
-    "source_system": "relational_store",
-    "timestamp": "2023-10-27T10:15:00.000Z",
-    "event_details": { "invoice_id": "inv-001", "customer_id": "cust-456", "amount": 15.99, "status": "BILLED" }
+    "timestamp": "2023-10-27T14:00:00.000Z",
+    "event_details": { "status": "PICKED_UP", "location": { "lat": 47.6062, "lon": -122.3321 }, "driver_id": "drv-101" }
   },
   {
     "source_system": "graph_store",
-    "timestamp": "2023-10-27T10:12:00.000Z",
-    "event_details": { "driver_id": "drv-xyz-789", "zone_id": "zone-la-downtown", "latitude": 34.0561, "longitude": -118.247 }
+    "timestamp": "2023-10-27T14:10:00.000Z",
+    "event_details": { "driver_id": "drv-101", "zone_id": "zone-seattle-central", "latitude": 47.61, "longitude": -122.336 }
+  },
+  {
+    "source_system": "document_store",
+    "timestamp": "2023-10-27T14:20:00.000Z",
+    "event_details": { "status": "IN_TRANSIT", "location": { "lat": 47.609, "lon": -122.335 }, "driver_id": "drv-101" }
+  },
+  {
+    "source_system": "document_store",
+    "timestamp": "2023-10-27T14:45:00.000Z",
+    "event_details": { "status": "DELIVERED", "location": { "lat": 47.61, "lon": -122.336 }, "driver_id": "drv-101" }
+  },
+  {
+    "source_system": "relational_store",
+    "timestamp": "2023-10-27T14:50:00.000Z",
+    "event_details": { "invoice_id": "inv-005", "customer_id": "cust-101", "amount": 63.2, "status": "BILLED" }
   }
 ]
 ```
-*(Note: the array returned by the API is sorted ascending by timestamp; it's shown grouped by source here purely for readability.)*
+Other fixtures shipped in `events.log` for quick manual spot-checks:
+- `pkg-abc-123` / `drv-xyz-789` / `zone-la-downtown` — the walkthrough example from the assignment brief, including a deliberately duplicated `inv-001` billing event (Requirement 6).
+- `drv-test-123` / `zone-test-abc` and `pkg-test-456` — graph and document store checks (Requirements 3 & 4).
+- `pkg-test-789` — delivered-before-billed happy path (Requirement 5).
+- `pkg-out-of-order-123` (`inv-004`) — billed *before* delivery, so it lands in `retry_queue.json` until reconciled (Requirement 7; see `test/events-reconciliation-followup.log` for the follow-up DELIVERED event used in Requirement 8).
 
 ### Manually trigger reconciliation
 ```bash
@@ -202,9 +203,11 @@ Two layers of testing are included:
    npm install
    node test/run-logic-tests.js
    ```
-   This exercises the real ingestion/handler/reconciliation/query code against in-memory fakes of the three databases and checks every core requirement (routing correctness, duplicate protection, out-of-order deferral, reconciliation, unified query sorting/merging, malformed-line tolerance).
+   This exercises the real ingestion/handler/reconciliation/query code against in-memory fakes of the three databases and runs 12 checks mapped directly to Core Requirements 2–11 (routing correctness, duplicate protection, out-of-order deferral, reconciliation, unified query sorting/merging, malformed-line tolerance, ADR/`.env.example` presence).
 
 2. **Full-stack verification against the real Dockerized databases** — see [`TESTING.md`](./TESTING.md) for a requirement-by-requirement checklist with exact `psql` / `mongosh` / `cypher-shell` / `curl` commands.
+
+> **Why is there a `Dockerfile.neo4j`?** The official Neo4j image doesn't reliably ship `curl`, which the brief's suggested healthcheck depends on. Rather than risk the Neo4j container getting stuck `unhealthy` forever (and blocking the whole stack via `depends_on`), Neo4j is built from `Dockerfile.neo4j`, a one-line extension of `neo4j:5-community` that installs `curl`, with a `wget` fallback baked into the healthcheck itself as extra insurance.
 
 ## Environment Variables
 

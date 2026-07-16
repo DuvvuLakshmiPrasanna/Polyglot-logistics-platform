@@ -1,0 +1,10 @@
+# The official neo4j image is Debian-based but does not reliably ship `curl`
+# out of the box on every tag/variant. Since our healthcheck (and the project
+# spec) relies on `curl -f http://localhost:7474`, we extend the official
+# image here to guarantee curl is present, rather than risk the healthcheck
+# silently failing forever with "curl: not found" and hanging the whole stack.
+FROM neo4j:5-community
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/*

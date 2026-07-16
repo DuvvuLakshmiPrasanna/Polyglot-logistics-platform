@@ -45,7 +45,9 @@ services:
       - logistics_net
 
   neo4j:
-    image: neo4j:5-community
+    build:
+      context: .
+      dockerfile: Dockerfile.neo4j
     container_name: logistics_neo4j
     restart: unless-stopped
     environment:
@@ -56,11 +58,11 @@ services:
     volumes:
       - neo4j_data:/data
     healthcheck:
-      test: ["CMD-SHELL", "curl -f http://localhost:7474 || exit 1"]
+      test: ["CMD-SHELL", "curl -f http://localhost:7474 || wget -q -O - http://localhost:7474 || exit 1"]
       interval: 5s
       timeout: 5s
-      retries: 10
-      start_period: 15s
+      retries: 20
+      start_period: 40s
     networks:
       - logistics_net
 
